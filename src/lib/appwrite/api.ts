@@ -1,8 +1,7 @@
 
 import { ID, Query, ImageGravity } from "appwrite";
 import { appwriteConfig, account, databases, storage, avatars } from "./config";
-import { IUpdatePost,IPost, INewPost, INewUser, IUpdateUser } from "@/types";
-import { IUser, ISavedPost } from "@/types";
+import { IUpdatePost, IPost, INewPost, INewUser, IUpdateUser, IUser } from "@/types";
 import { string } from "zod";
 
 // ============================================================
@@ -470,7 +469,7 @@ export async function getRecentPosts() {
 // ============================================================
 
 // ============================== GET USERS
-export async function getUsers(limit?: number) {
+export async function getUsers(limit?: number): Promise<IUser[]> {
   const queries: any[] = [Query.orderDesc("$createdAt")];
 
   if (limit) {
@@ -484,11 +483,17 @@ export async function getUsers(limit?: number) {
       queries
     );
 
-    if (!users) throw Error;
-
-    return users;
+    return users.documents.map((user) => ({
+      id: user.$id,
+      name: user.name,
+      username: user.username,
+      email: user.email,
+      imageUrl: user.imageUrl,
+      bio: user.bio || "",
+    })) as IUser[];
   } catch (error) {
     console.log(error);
+    return [];
   }
 }
 

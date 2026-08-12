@@ -55,11 +55,16 @@ export type IPost = Models.Document & {
   imageId: string;
   imageUrl: string;
   location?: string;
-  tags?: string;
-  likes: string[];
+  tags?: string[];
   creator: IUser;
 };
 
 export type ISavedPost = Models.Document & {
+  user: IUser;
+  post: IPost;
+};
+
+export type ILikePost = Models.Document & {
+  user: IUser;
   post: IPost;
 };
