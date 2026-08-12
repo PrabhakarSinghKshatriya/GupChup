@@ -2,6 +2,7 @@
 import { ID, Query, ImageGravity } from "appwrite";
 import { appwriteConfig, account, databases, storage, avatars } from "./config";
 import { IUpdatePost,IPost, INewPost, INewUser, IUpdateUser } from "@/types";
+import { IUser, ISavedPost } from "@/types";
 import { string } from "zod";
 
 // ============================================================
@@ -100,26 +101,33 @@ export async function getAccount() {
 }
 
 // ============================== GET USER
-export async function getCurrentUser() {
+export const getCurrentUser = async (): Promise<IUser> => {
   try {
-    const currentAccount = await getAccount();
+    const currentAccount = await account.get();
 
-    if (!currentAccount) throw Error;
+    if (!currentAccount) {
+      throw new Error("No account found");
+    }
 
-    const currentUser = await databases.listDocuments(
+    const currentUser = await databases.getDocument(
       appwriteConfig.databaseId,
       appwriteConfig.userCollectionId,
-      [Query.equal("accountId", currentAccount.$id)]
+      currentAccount.$id
     );
 
-    if (!currentUser) throw Error;
-
-    return currentUser.documents[0];
+    return {
+      id: currentUser.$id,
+      name: currentUser.name,
+      username: currentUser.username,
+      email: currentUser.email,
+      imageUrl: currentUser.imageUrl,
+      bio: currentUser.bio,
+    };
   } catch (error) {
     console.log(error);
-    return null;
+    throw error;
   }
-}
+};
 
 // ============================== SIGN OUT
 export async function signOutAccount() {

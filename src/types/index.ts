@@ -33,7 +33,8 @@ export type IUpdatePost = {
   tags?: string;
 };
 
-export type IUser = Models.Document & {
+export type IUser = {
+  id: string;
   name: string;
   username: string;
   email: string;
@@ -54,7 +55,11 @@ export type IPost = Models.Document & {
   imageId: string;
   imageUrl: string;
   location?: string;
-  tags: string[];
-  creator: IUser;
+  tags?: string;
   likes: string[];
+  creator: IUser;
+};
+
+export type ISavedPost = Models.Document & {
+  post: IPost;
 };
